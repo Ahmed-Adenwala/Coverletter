@@ -1261,6 +1261,19 @@ function onAttnInput() {
 
 function hideAttnSuggestions() { setTimeout(() => { document.getElementById('attn-suggestions').style.display = 'none'; }, 200); }
 
+function compareBillNumbers(a, b) {
+  const parseBillNo = value => {
+    const match = String(value).match(/^([^/]+)\/(\d+)(?:\/(.*))?$/);
+    return match && { prefix: match[1], number: Number(match[2]), suffix: match[3] || '' };
+  };
+  const billA = parseBillNo(a.vchNo);
+  const billB = parseBillNo(b.vchNo);
+  if (!billA || !billB) return String(a.vchNo).localeCompare(String(b.vchNo), undefined, { numeric: true });
+  return billA.number - billB.number ||
+    billA.prefix.localeCompare(billB.prefix) ||
+    billA.suffix.localeCompare(billB.suffix, undefined, { numeric: true });
+}
+
 function doSearch() {
   const party = document.getElementById('search-party').value.trim();
   const from  = document.getElementById('search-date-from').value;
@@ -1273,7 +1286,7 @@ function doSearch() {
     const fm = !from || r.date >= from;
     const tm = !to   || r.date <= to;
     return pm && fm && tm;
-  }).sort((a,b) => a.date.localeCompare(b.date) || a.vchNo.localeCompare(b.vchNo));
+  }).sort((a,b) => a.date.localeCompare(b.date) || compareBillNumbers(a, b));
 
   if (!searchResults.length) { alert('No invoices found for this party / date range.'); return; }
 
